@@ -28,7 +28,6 @@ const ProductList = ({ products, loading, error, onRetry }) => {
 
   return (
     <div>
-      // Encabezado con el total de productos
       <h2>Lista de Productos</h2>
       <p>Total: {products.length} productos</p>
       
