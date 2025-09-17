@@ -1,4 +1,3 @@
-// src/App.jsx
 import React, { useState, useEffect } from 'react';
 import { Container, Button, Modal, Box, TextField, Stack, Typography } from '@mui/material';
 import axios from 'axios';
@@ -13,19 +12,19 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  //Estados para modales
+  //Estados para modales recordando que material ui maneja los modales con booleanos
   const [openView, setOpenView] = useState(false);
   const [openForm, setOpenForm] = useState(false);
-  const [viewingProduct, setViewingProduct] = useState(null);
-  const [editingProduct, setEditingProduct] = useState(null);
+  const [viewingProduct, setViewingProduct] = useState(null); // producto a ver
+  const [editingProduct, setEditingProduct] = useState(null); // producto a editar
 
   //Estados para la búsqueda por ID
   const [searchId, setSearchId] = useState('');
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState(null);
-  const [foundProduct, setFoundProduct] = useState(null);// Estado para el producto encontrado
+  const [foundProduct, setFoundProduct] = useState(null);
 
-  //Función para obtener todos los productos
+  //Función para obtener todos los productos de la lista inicial
   const fetchProducts = async () => {
     try {
       setLoading(true);
@@ -79,7 +78,7 @@ function App() {
       handleCloseForm();
     } catch (err) {
       console.error('Error al crear producto:', err);
-      // Aquí podrías agregar un estado para manejar errores del formulario
+      
     }
   };
 
@@ -108,8 +107,9 @@ function App() {
       //Limpiar la búsqueda después de actualizar
       clearSearch();
     } catch (err) {
+      handleCloseForm();
       console.error('Error al actualizar producto:', err);
-      //Aquí podrías agregar manejo de errores específico
+      setSearchError('Error al buscar actualizar: ' + err.message); // Mostrar errores
     }
   };
 
@@ -139,7 +139,7 @@ function App() {
         handleCloseView();
       }
       
-      //Mostrar mensaje de éxito
+      //Mostrar mensaje de éxito con operado ? para validaciones. 
       alert(`Producto "${foundProduct?.nombreProducto}" eliminado exitosamente`);
       
     } catch (err) {
@@ -147,7 +147,9 @@ function App() {
       if (err.response && err.response.status === 404) {
         alert('El producto ya no existe o no se encontró');
       } else {
+        handleCloseView();
         alert('Error al eliminar el producto: ' + err.message);
+        setSearchError('Error al eliminarr ' + err.message); // Mostrar errores
       }
     }
   };
@@ -173,36 +175,37 @@ function App() {
     if (foundProduct) {
       setEditingProduct(foundProduct);
       setOpenForm(true);
-      setOpenView(false); // Cerrar el modal de vista
+      setOpenView(false); //Cerrar el modal de vista
     }
   };
 
-  //Nueva función para manejar eliminación de producto
+  //función para manejar eliminación de producto
   const handleDeleteProduct = () => {
     if (foundProduct) {
       deleteProduct(foundProduct.idProducto);
     }
   };
 
-  // Función para limpiar la búsqueda
+  //unción para limpiar la búsqueda
   const clearSearch = () => {
     setSearchId('');
     setSearchError(null);
     setFoundProduct(null);
   };
 
+  //Cargar productos al iniciar
   useEffect(() => {
     fetchProducts();
   }, []);
 
   return (
-    <Container maxWidth="lg" sx={{ mt: 4 }}>
+    <Container maxWidth="lg" sx={{ mt: 4 }}> {/* maxWidth ancho maximo y repsonsivo y sx por margin top de 4 unidades */}
       <Stack spacing={3}>
         <Typography variant="h3" align="center" gutterBottom>
           Gestión de Productos
         </Typography>
 
-        {/* Botón para agregar producto */}
+        {/* Botón para agregar producto -------> afuera del cuadro de búsqueda
         <Button 
           variant="contained" 
           color="primary" 
@@ -210,7 +213,7 @@ function App() {
           onClick={handleOpenForm}
         >
           Agregar Producto (+)
-        </Button>
+        </Button>*/}
 
         {/* Sección de búsqueda por ID */}
         <Box sx={{ 
@@ -219,7 +222,7 @@ function App() {
           borderRadius: 1,
           backgroundColor: '#f9f9f9' 
         }}>
-          <Typography variant="h6" gutterBottom>Buscar Producto por ID</Typography>
+          <Typography variant="h6" gutterBottom>Operaciones</Typography>
           <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }}>
             <TextField
               type="number"
@@ -229,6 +232,14 @@ function App() {
               size="small"
               sx={{ width: 200 }}
             />
+            <Button 
+              variant="contained" 
+              color="primary" 
+              sx={{ mb: 3, alignSelf: 'flex-start' }}
+              onClick={handleOpenForm}
+            >
+              Agregar Producto (+)
+            </Button>
             <Button 
               variant="contained"
               onClick={searchProductById}
@@ -242,7 +253,7 @@ function App() {
             >
               Limpiar
             </Button>
-            {/* Botones para editar y eliminar - solo visibles si se encontró un producto */}
+            {/*Botones para editar y eliminar, solo visibles si se encontró un producto----->extra
             {foundProduct && (
               <>
                 <Button 
@@ -261,15 +272,17 @@ function App() {
                 </Button>
               </>
             )}
+              */}
           </Stack>
 
           {searchError && (
             <Box sx={{ color: 'error.main', mt: 1 }}>
               {searchError}
+              No se pudo encontrar el producto.
             </Box>
           )}
 
-          {/* Mostrar información básica del producto encontrado */}
+          {/* Mostrar información básica del producto encontrado ----->informacion extra
           {foundProduct && !searchError && (
             <Box sx={{ 
               mt: 2, 
@@ -283,6 +296,7 @@ function App() {
               </Typography>
             </Box>
           )}
+          */}
         </Box>
 
         {/* Componente de lista de productos */}
@@ -293,7 +307,7 @@ function App() {
           onRetry={fetchProducts}
         />
 
-        {/* Modal para el formulario de productos */}
+        {/* Modal para el formulario de productos, open: booleano que controla si esta abierto, onClose: ejecuta al cerrar */}
         <Modal open={openForm} onClose={handleCloseForm}>
           <Box sx={{
             position: 'absolute',
